@@ -37,8 +37,8 @@ Self-mutating CI/CD pipeline using AWS CDK Pipelines that automatically deploys 
 #### 4. Foundational Deployment Stage
 
 - Deploys `FoundationalStage`:
-  - `LoggingStack` (shared server access logs bucket)
   - `NetworkStack` (VPC, subnets, VPC endpoints)
+  - `DirectoryStack` (AWS Managed Microsoft AD)
 
 #### 5. Application Deployment Stage (Dev)
 
@@ -66,8 +66,8 @@ Self-mutating CI/CD pipeline using AWS CDK Pipelines that automatically deploys 
 ```
 RepositoryStack ────> DeliveryPipelineStack
                         ├──> FoundationalStage
-                        │      ├──> LoggingStack (shared)
-                        │      └──> NetworkStack
+                        │      ├──> NetworkStack
+                        │      └──> DirectoryStack
                         └──> ApplicationStage
                                ├──> LoggingStack (stage-local)
                                └──> ApplicationStack

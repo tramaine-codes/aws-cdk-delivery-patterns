@@ -23,7 +23,7 @@ This is an AWS CDK TypeScript project demonstrating cloud delivery patterns with
   - `ApplicationStage` — CDK Stage that deploys both `LoggingStack` and `ApplicationStack` together to maintain cross-stack references within the same stage boundary
 
 - **`lib/logging/`**
-  - `LoggingStack` — Provisions a shared S3 server access logs bucket
+  - `LoggingStack` — Provisions a stage-local S3 server access logs bucket
 
 - **`lib/directory/`**
   - `DirectoryStack` — Provisions AWS Managed Microsoft AD; writes directory ID to SSM at `/delivery-patterns/directory-id`
@@ -41,7 +41,7 @@ This is an AWS CDK TypeScript project demonstrating cloud delivery patterns with
 
 - **`lib/pipeline/`**
   - `DeliveryPipelineStack` — Owns `ArtifactsBucket`, `FoundationalStage`, and `ApplicationStage`; delegates pipeline mechanics to `DeliveryPipeline`
-  - `FoundationalStage` — CDK Stage that deploys `LoggingStack`, `NetworkStack`, and `DirectoryStack` as pipeline-managed foundational infrastructure
+  - `FoundationalStage` — CDK Stage that deploys `NetworkStack` and `DirectoryStack` as pipeline-managed foundational infrastructure
   - **`lib/pipeline/artifacts/`**
     - `ArtifactsBucket` — S3 bucket for pipeline artifacts with KMS encryption and an internally managed logging bucket (KMS key and logging bucket both managed internally)
   - **`lib/pipeline/delivery-pipeline/`**
@@ -54,7 +54,7 @@ This is an AWS CDK TypeScript project demonstrating cloud delivery patterns with
 
 1. `RepositoryStack` is the only true bootstrap dependency — it must be deployed manually before the pipeline can be created (the pipeline sources from CodeCommit)
 2. `DeliveryPipelineStack` depends only on `RepositoryStack`
-3. The pipeline manages `FoundationalStage` (`LoggingStack` + `NetworkStack` + `DirectoryStack`) and `ApplicationStage` via CI/CD after initial setup
+3. The pipeline manages `FoundationalStage` (`NetworkStack` + `DirectoryStack`) and `ApplicationStage` via CI/CD after initial setup
 4. Within `ApplicationStage`, a stage-local `LoggingStack` is deployed alongside `ApplicationStack` to keep cross-stack references within stage boundaries
 
 ### Testing
@@ -239,7 +239,7 @@ Before committing:
 This project demonstrates:
 
 - Self-mutating CDK Pipelines with CodeCommit source
-- Pipeline-managed foundational infrastructure (networking, logging) via `FoundationalStage`
+- Pipeline-managed foundational infrastructure (networking, directory) via `FoundationalStage`
 - Stage-local resource provisioning to maintain cross-stack references within stage boundaries
 - Security best practices with cdk-nag enforcement
 - Custom pipeline artifacts bucket with KMS encryption and self-contained logging

@@ -1,7 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 import { DirectoryStack } from '../directory/directory-stack.js';
-import { LoggingStack } from '../logging/logging-stack.js';
 import { NetworkStack } from '../network/network-stack.js';
 
 export class FoundationalStage extends cdk.Stage {
@@ -14,10 +13,6 @@ export class FoundationalStage extends cdk.Stage {
       'AwsCdkDeliveryPatternsNetworkStack',
       { env }
     );
-
-    new LoggingStack(this, 'AwsCdkDeliveryPatternsLoggingStack', {
-      env,
-    });
 
     new DirectoryStack(this, 'AwsCdkDeliveryPatternsDirectoryStack', {
       env,

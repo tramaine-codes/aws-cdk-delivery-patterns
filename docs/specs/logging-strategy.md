@@ -15,13 +15,6 @@ S3 server access logging strategy that addresses cdk-nag `AwsSolutions-S1` while
 - **Implementation**: Internal logging bucket provisioned directly inside `ArtifactsBucket`
 - **Rationale**: Eliminates cross-stack dependency between `LoggingStack` and `DeliveryPipelineStack`, enabling `LoggingStack` to be pipeline-managed
 
-#### Foundational Logging Stack (Pipeline-Level)
-
-- **Purpose**: Shared server access logs bucket for foundational and future pipeline-level resources
-- **Scope**: Within `FoundationalStage` (pipeline-managed)
-- **Deployed**: Once per account/region via the pipeline
-- **Instantiation**: `lib/pipeline/foundational-stage.ts`
-
 #### Stage-Local Logging Stack (Application-Level)
 
 - **Purpose**: Server access logs bucket for application resources
@@ -47,7 +40,7 @@ S3 server access logging strategy that addresses cdk-nag `AwsSolutions-S1` while
 ### Benefits
 
 1. **Minimal manual bootstrap**: Only `RepositoryStack` and `DeliveryPipelineStack` require manual initial deployment
-2. **Pipeline-managed**: `LoggingStack` and `NetworkStack` are deployed and updated by the pipeline
+2. **Pipeline-managed**: `NetworkStack`, `DirectoryStack`, and each application stage's `LoggingStack` are deployed and updated by the pipeline
 3. **Isolation**: Each application stage has its own logging infrastructure
 4. **Compliance**: Satisfies cdk-nag `AwsSolutions-S1`
 5. **Scalability**: Easy to add stages or new pipeline-level resources
@@ -107,7 +100,7 @@ const prodStage = new ApplicationStage(this, 'Prod', { env });
 
 ### Adding New Pipeline-Level Buckets
 
-Pass the `serverAccessLogsBucket` from `FoundationalStage`'s `LoggingStack` via stage props, or provision a self-contained internal logging bucket within the construct (as `ArtifactsBucket` does).
+Provision a self-contained internal logging bucket within the construct (as `ArtifactsBucket` does). If several buckets in `FoundationalStage` need access logging, add a `LoggingStack` to that stage and pass its `serverAccessLogsBucket` to the stacks that need it.
 
 ## Limitations
 

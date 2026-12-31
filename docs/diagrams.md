@@ -7,8 +7,9 @@ graph TD
     A[RepositoryStack] --> B[DeliveryPipelineStack]
     B --> C[FoundationalStage]
     B --> D[ApplicationStage: Dev]
-    C --> E[LoggingStack<br/>Foundational]
-    C --> F[NetworkStack]
+    C --> E[NetworkStack]
+    C --> F[DirectoryStack]
+    E --> F
     D --> G[LoggingStack<br/>Stage-Local]
     D --> H[ApplicationStack]
     G --> H
@@ -34,8 +35,8 @@ graph LR
     D -->|No| F[Deploy: Foundational Stage]
     E --> G[Restart Pipeline]
     G --> F
-    F --> H[LoggingStack]
-    F --> I[NetworkStack]
+    F --> H[NetworkStack]
+    H --> I[DirectoryStack]
     F --> J[Deploy: Dev Stage]
     J --> K[LoggingStack]
     J --> L[ApplicationStack]
@@ -62,10 +63,6 @@ graph TD
         A[Pipeline Artifacts Bucket<br/>KMS Encrypted] -.->|access logs| B[Internal Logging Bucket<br/>within ArtifactsBucket<br/>S3 Managed]
     end
 
-    subgraph "Foundational Stage"
-        C[Shared Server Access<br/>Logs Bucket<br/>S3 Managed]
-    end
-
     subgraph "Dev Stage"
         D[Application Bucket<br/>Versioned<br/>S3 Managed] -.->|access logs| E[Stage-Local Server<br/>Access Logs Bucket<br/>S3 Managed]
     end
@@ -76,7 +73,6 @@ graph TD
 
     style A fill:#fff4e1
     style B fill:#e1f5ff
-    style C fill:#e1f5ff
     style D fill:#e1ffe1
     style E fill:#e1f5ff
     style F fill:#e1ffe1
@@ -89,7 +85,6 @@ graph TD
 graph TD
     A[ArtifactsKey<br/>KMS Customer-Managed<br/>Rotation: Enabled] --> B[Pipeline Artifacts Bucket]
     C[S3-Managed Encryption<br/>AES256] --> D[Internal Logging Bucket<br/>in ArtifactsBucket]
-    C --> E[Foundational Server Access<br/>Logs Bucket]
     C --> F[Stage-Local Server<br/>Access Logs Bucket]
     C --> G[Application Bucket]
 
@@ -97,7 +92,6 @@ graph TD
     style B fill:#fff4e1
     style C fill:#e1f5ff
     style D fill:#e1ffe1
-    style E fill:#e1ffe1
     style F fill:#e1ffe1
     style G fill:#e1ffe1
 ```
@@ -131,9 +125,9 @@ sequenceDiagram
     end
 
     CP->>CB: Start Deploy Foundational stage
-    CB->>CFN: Deploy LoggingStack
-    CFN->>CB: Stack deployed
     CB->>CFN: Deploy NetworkStack
+    CFN->>CB: Stack deployed
+    CB->>CFN: Deploy DirectoryStack
     CFN->>CB: Stack deployed
     CP->>CB: Start Deploy Dev stage
     CB->>CFN: Deploy LoggingStack
@@ -184,8 +178,9 @@ graph TD
     D --> D2[Internal Logging Bucket]
     D --> D3[Artifacts Bucket]
 
-    E --> G[LoggingStack<br/>Foundational]
-    E --> H[NetworkStack]
+    E --> G[NetworkStack]
+    E --> H[DirectoryStack]
+    G --> H
 
     F --> I[ApplicationStage: Dev]
 
@@ -249,8 +244,8 @@ graph TB
         end
 
         subgraph "Foundational Stage"
-            SL1[S3: Server Access Logs<br/>Foundational]
             VPC[VPC + Subnets<br/>+ VPC Endpoints]
+            AD[AWS Managed<br/>Microsoft AD]
         end
 
         subgraph "Dev Stage"
@@ -274,8 +269,8 @@ graph TB
     style AB fill:#fff4e1
     style AK fill:#ffe1e1
     style AL fill:#e1ffe1
-    style SL1 fill:#e1ffe1
     style VPC fill:#e1f5ff
+    style AD fill:#e1f5ff
     style SL2 fill:#e1ffe1
     style APP fill:#e1ffe1
 ```

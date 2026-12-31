@@ -12,7 +12,7 @@ This is an AWS CDK TypeScript project. The CDK app is executed directly from Typ
   - **`lib/directory/`** — `DirectoryStack` (AWS Managed Microsoft AD; writes directory ID to SSM at `/delivery-patterns/directory-id`)
     - **`lib/directory/microsoft-ad/`** — `MicrosoftAd` construct (KMS-encrypted Secrets Manager admin password, `CfnMicrosoftAD` Standard edition, domain `corp.awscdkdelivery.internal`)
     - **`lib/directory/security-group/`** — `DirectorySecurityGroup` construct (egress rules for all AD protocols)
-  - **`lib/logging/`** — `LoggingStack` (shared S3 server access logs bucket)
+  - **`lib/logging/`** — `LoggingStack` (stage-local S3 server access logs bucket)
   - **`lib/network/`** — `NetworkStack` (VPC, subnets, VPC endpoints); exposes `vpc`, `isolatedSubnets`, and `privateSubnets` for consumption by `DirectoryStack`
     - **`lib/network/vpc/`** — `NetworkVpc` construct (VPC, subnets, DNS settings)
     - **`lib/network/vpc-endpoints/`** — `VpcEndpoints` construct (S3 gateway endpoint; KMS, CloudWatch Logs, Secrets Manager, SSM, SSM Messages, and EC2 Messages interface endpoints; endpoint security group)
